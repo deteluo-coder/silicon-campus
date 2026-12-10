@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>珞珈舆图 · 硅基微城 — 武汉大学一校五区多模型群体动力学推演沙盒</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-paper="xuan">
+  <!-- 极细微宣纸纤维噪点滤镜层（纯本地 SVG，零外部依赖） -->
+  <svg class="paper-grain" aria-hidden="true">
+    <filter id="xuanNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#xuanNoise)" />
+  </svg>
+
+  <!-- 顶部图志总眉栏 -->
+  <header class="atlas-header">
+    <div class="atlas-brand">
+      <span class="seal-mark" aria-hidden="true">珞珈</span>
+      <div class="brand-titles">
+        <h1 class="atlas-title">珞珈舆图 · 硅基微城</h1>
+        <div class="atlas-subtitle">武汉大学一校五区群体动力学沙盒</div>
+      </div>
+    </div>
+
+    <div class="macro-readouts">
+      <div class="readout-cell">
+        <span class="r-label">校园潮汐时刻</span>
+        <span class="r-value mono" id="hudClock">08:15 · 早八教学潮</span>
+      </div>
+      <div class="readout-cell">
+        <span class="r-label">轮次 / 规模</span>
+        <span class="r-value mono" id="hudScale">T0 · 300人</span>
+      </div>
+      <div class="readout-cell">
+        <span class="r-label">极化度 P / 熵 H / Rt</span>
+        <span class="r-value mono" id="hudMetrics">0.00 / 0.00 / 0.00</span>
+      </div>
+      <div class="readout-cell">
+        <span class="r-label">全校风向比例</span>
+        <div class=" pigment-bar" title="绿:赞同/理性 · 赭:中立 · 朱:反对/恐慌">
+          <div class="seg-pro" id="barPro" style="width:33%"></div>
+          <div class="seg-neu" id="barNeu" style="width:34%"></div>
+          <div class="seg-con" id="barCon" style="width:33%"></div>
+        </div>
+        <span class="r-value mono" id="hudAvg">0</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <button class="engine-pill demo" id="btnEngineBadge" title="点击配置武汉大学大模型服务平台 API">
+        <span class="status-dot"></span>
+        <span id="engineBadgeText">本地动力学引擎 · 0 Token</span>
+      </button>
+      <button class="btn-line" id="btnPaperToggle" title="切换重彩古绢卷 / 松烟碑拓卷">松烟卷</button>
+      <button class="btn-line" id="btnOpenSettings">多模型路由</button>
+      <button class="btn-seal cinnabar" id="btnGenReport" disabled>汇编推演报告</button>
+    </div>
+  </header>
+
+  <!-- 主体三栏测绘工作台 -->
+  <main class="atlas-workspace">
+    <!-- 左栏：推演案卷与治理干预台 -->
+    <aside class="atlas-sidebar left-sidebar">
+      <section class="folio-block">
+        <div class="folio-head">
+          <span class="folio-num">01</span>
+          <span class="folio-title">推演案卷选择与议题投放</span>
+        </div>
+        <div class="scenario-list" id="scenarioGrid"></div>
+        <textarea
+          id="eventInput"
+          class="editorial-input"
+          rows="3"
+          placeholder="拟定校园新规、公共议题或突发传闻，投放至五大学部……"
+        ></textarea>
+        <button class="btn-seal jade full-w" id="btnInjectEvent">钤印投放并开启推演</button>
+      </section>
+
+      <section class="folio-block">
+        <div class="folio-head">
+          <span class="folio-num">02</span>
+          <span class="folio-title">人口规模与演化节律</span>
+          <span class="folio-state" id="simStateHint">静置待命</span>
+        </div>
+        <div class="control-row">
+          <span class="sub-label">仿真总人数</span>
+          <div class="segmented" id="popSwitch">
+            <button class="seg-item" data-pop="150">150人</button>
+            <button class="seg-item active" data-pop="300">300人</button>
+            <button class="seg-item" data-pop="500">500人</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="sub-label">时间流速</span>
+          <div class="segmented" id="speedGroup">
+            <button class="seg-item active" data-speed="1">1x</button>
+            <button class="seg-item" data-speed="2">2x</button>
+            <button class="seg-item" data-speed="3">3x</button>
+          </div>
+        </div>
+        <div class="btn-trio">
+          <button class="btn-line" id="btnToggleRun" disabled>暂停演化</button>
+          <button class="btn-line" id="btnStepOnce" disabled>单步 +1</button>
+          <button class="btn-line" id="btnResetWorld">重置舆图</button>
+        </div>
+      </section>
+
+      <section class="folio-block intervention-folio locked" id="interventionCard">
+        <div class="folio-head">
+          <span class="folio-num">03</span>
+          <span class="folio-title">反事实治理干预与辟谣印鉴</span>
+        </div>
+        <div class="control-row">
+          <span class="sub-label">作用范围</span>
+          <select id="interventionScope" class="editorial-select">
+            <option value="all">五区全校联合通报</option>
+            <option value="kol">定向赋能 18 位领航代表</option>
+            <option value="wenli">仅文理学部定向通报</option>
+            <option value="gongxue">仅工学部定向通报</option>
+            <option value="xinxi">仅信息学部定向通报</option>
+            <option value="yixue">仅医学部（杏园）通报</option>
+            <option value="cyber_base">仅东西湖网安基地通报</option>
+          </select>
+        </div>
+        <div class="preset-slips" id="quickInterventionChips"></div>
+        <textarea
+          id="interventionInput"
+          class="editorial-input"
+          rows="2"
+          placeholder="拟定政策微调补丁、跨区保障承诺或技术溯源辟谣说明……"
+        ></textarea>
+        <button class="btn-seal cinnabar full-w" id="btnApplyIntervention" disabled>发布治理干预措施</button>
+      </section>
+    </aside>
+
+    <!-- 中央主舆图视窗：多尺度分块与语义 LOD -->
+    <section class="map-viewport">
+      <canvas id="campusCanvas"></canvas>
+
+      <!-- 顶部五区分块快速切换栏（解决跨距大、支持一键切分块） -->
+      <nav class="division-switcher" id="divisionBar" aria-label="学部分块视口切换">
+        <button class="div-tab active" data-div="all">全校总览舆图</button>
+        <button class="div-tab" data-div="wenli">壹·文理学部</button>
+        <button class="div-tab" data-div="gongxue">贰·工学部</button>
+        <button class="div-tab" data-div="xinxi">叁·信息学部</button>
+        <button class="div-tab" data-div="yixue">肆·医学部</button>
+        <button class="div-tab" data-div="cyber_base">伍·网安基地</button>
+      </nav>
+
+      <!-- 当前议题题签横幅 -->
+      <div class="topic-cartouche" id="stageBanner">
+        <span class="cartouche-seal" id="bannerTag">舆图待命</span>
+        <div class="cartouche-text" id="bannerText">
+          本沙盒按 WGS84 坐标绘制武汉大学四大学部及 35km 外的东西湖网安基地分幅图。点选左侧案卷或右侧「即刻起演」观察 300 名师生潮汐演化。
+        </div>
+        <button class="btn-seal jade compact" id="btnQuickDemo">即刻起演</button>
+      </div>
+
+      <!-- 东北角东湖水面悬浮：《珞珈舆图 · 图注图例总览匣》（与地图 100% 同源手绘图元） -->
+      <aside class="legend-atlas-box" id="legendAtlasBox" aria-label="珞珈舆图图注图例总览">
+        <div class="legend-atlas-head">
+          <span class="legend-seal-dot"></span>
+          <span class="legend-atlas-title">珞珈舆图 · 图注图例</span>
+          <div class="legend-atlas-actions">
+            <button class="legend-mini-btn" id="btnLegendExpand" title="展开全部 12 类建筑与四级路网图例">全览</button>
+            <button class="legend-mini-btn" id="btnLegendCollapse" title="折叠或展开图例匣">收起</button>
+          </div>
+        </div>
+        <div class="legend-atlas-body" id="legendAtlasBody">
+          <canvas id="legendAtlasCanvas"></canvas>
+        </div>
+      </aside>
+
+      <!-- 左下角缩放、路网动态与图例快捷栏 -->
+      <div class="map-footer-bar">
+        <div class="zoom-box">
+          <button class="zoom-btn" id="btnCenterCam" title="复位全校总览">总览</button>
+          <button class="zoom-btn" id="btnZoomIn" title="放大一级">＋</button>
+          <button class="zoom-btn" id="btnZoomOut" title="缩小一级">－</button>
+        </div>
+        <div class="carto-legend">
+          <span><i class="swatch pro"></i>赞同</span>
+          <span><i class="swatch neu"></i>观望</span>
+          <span><i class="swatch con"></i>反对</span>
+          <span class="shuttle-hint">小白车×4</span>
+          <span class="lod-hint" id="lodIndicator">LOD0 · 总览</span>
+        </div>
+      </div>
+
+      <!-- 右侧垂直 18 位五区领航代表名录轨 -->
+      <div class="leader-rail" id="leaderRail" title="点击代表名章定位并审阅其认知状态"></div>
+    </section>
+
+    <!-- 右栏：三卷数据与个体访谈录 -->
+    <aside class="atlas-sidebar right-sidebar">
+      <div class="folio-tabs" id="dockTabs">
+        <button class="f-tab active" data-tab="analytics">舆情数理卷</button>
+        <button class="f-tab" data-tab="wall">五区校园墙</button>
+        <button class="f-tab" data-tab="inspector">代表访谈录</button>
+      </div>
+
+      <div class="folio-scroll">
+        <!-- Tab 1: 舆情数理卷（默认首屏直接展示硬核五区对比与动力学曲线！） -->
+        <div class="tab-view active" id="tab-analytics">
+          <div class="chart-frame">
+            <div class="chart-header">
+              <span>一校五区分块实时立场对照</span>
+              <span class="mono muted" id="popSummaryLabel">N = 300</span>
+            </div>
+            <div id="divisionBarsContainer"></div>
+          </div>
+
+          <div class="chart-frame">
+            <div class="chart-header">
+              <span>全校演化轨迹与干预拐点</span>
+              <span class="mono muted" id="seirSummaryLabel">S:300 E:0 I:0 R:0</span>
+            </div>
+            <div id="trendChartContainer"></div>
+          </div>
+
+          <div class="chart-frame">
+            <div class="chart-header">
+              <span>跨校区领航代表影响拓扑</span>
+              <span class="mono muted" id="edgeCountLabel">0 条链路</span>
+            </div>
+            <div id="topoChartContainer"></div>
+          </div>
+
+          <div class="chart-frame">
+            <div class="chart-header">
+              <span>四路大模型槽位协同计量</span>
+              <span class="mono muted" id="tokenTotalLabel">0 Tok</span>
+            </div>
+            <div id="modelStatsContainer"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 五区校园墙 -->
+        <div class="tab-view" id="tab-wall">
+          <div id="campusWallList"></div>
+        </div>
+
+        <!-- Tab 3: 代表访谈录（大脑透视 + 直接对话） -->
+        <div class="tab-view" id="tab-inspector">
+          <div id="inspectorContainer"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 多模型 API 配置对话框 -->
+  <div class="modal-mask" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="sheet-head">
+        <h3>武汉大学大模型服务平台 · 四路认知模型路由配置</h3>
+        <button class="btn-line compact" id="btnCloseSettings">关闭</button>
+      </div>
+      <div class="sheet-body">
+        <div class="notice-banner">
+          <b>零消耗保障与安全须知</b>：默认「本地动力学引擎」完全在浏览器本地运行 HK-SEIR 网络演化，<b>消耗 0 Token</b>。开启实时模式后，仅 18 位领航代表的关键发言调用模型广场 API，其余数百名学生仍由本地数学引擎驱动；请勿泄露活动专属 Key。
+        </div>
+
+        <div class="segmented two-col" id="engineModeSwitch">
+          <button class="seg-item active" data-mode="demo">本地耦合动力学引擎（0 Token 零消耗）</button>
+          <button class="seg-item" data-mode="live">武汉大学大模型平台实时多模型 API</button>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-item">
+            <label>OpenAI 兼容接口 Base URL</label>
+            <input id="cfgBaseUrl" class="editorial-input" type="text" placeholder="https://di.whu.edu.cn/api/v1" />
+          </div>
+          <div class="field-item">
+            <label>数智马拉松活动专属 API Key</label>
+            <input id="cfgApiKey" class="editorial-input" type="password" placeholder="sk-...（仅存本地，若已配 .env 可留空）" />
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-item">
+            <label>甲 · 实证核查槽（网安 / 法学 / 计算机 / 临床）</label>
+            <input id="cfgModelRational" class="editorial-input" type="text" />
+          </div>
+          <div class="field-item">
+            <label>乙 · 公共传播槽（新传 KOL / 校权益部 / AI院）</label>
+            <input id="cfgModelSocial" class="editorial-input" type="text" />
+          </div>
+          <div class="field-item">
+            <label>丙 · 群体共鸣槽（水院 / 考研党 / 新生 / 圆堡生活）</label>
+            <input id="cfgModelEmotional" class="editorial-input" type="text" />
+          </div>
+          <div class="field-item">
+            <label>丁 · 博弈综述槽（遥感 / 隐私 / 公卫 + 报告总纂）</label>
+            <input id="cfgModelAnalyst" class="editorial-input" type="text" />
+          </div>
+        </div>
+
+        <div id="testResultBox" class="test-readout"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-line" id="btnTestConn">连通性核验</button>
+        <button class="btn-seal jade" id="btnSaveSettings">保存路由配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 推演复盘报告对话框 -->
+  <div class="modal-mask" id="reportModal">
+    <div class="modal-sheet wide">
+      <div class="sheet-head">
+        <h3>珞珈舆图 · 一校五区政策预演与群体动力学复盘报告</h3>
+        <button class="btn-line compact" id="btnCloseReport">关闭</button>
+      </div>
+      <div class="sheet-body">
+        <div class="report-paper" id="reportMarkdownView">正在汇编五区数据……</div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-line" id="btnCopyReport">复制全文</button>
+        <button class="btn-line" id="btnSaveLocalReport">归档至 exports/</button>
+        <button class="btn-seal jade" id="btnDownloadReport">导出 .md 案卷</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastWrap"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

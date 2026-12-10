@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+exports/
+.DS_Store
+Thumbs.db
+submission/*.mp4
+submission/tmp_*/
+*.tmp
