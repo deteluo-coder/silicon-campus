@@ -1,11 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-《珞珈舆图 · 硅基微城 (SiliconCampus)》10 页参赛演示 PPT 生成器
-采用与作品一脉相承的「千里江山 · 黛青大漆鎏金装裱」美学设计（16:9 宽屏）：
-- 严格遵循数智马拉松 <= 10 页展示要求，覆盖场景痛点、空间破局、先绘后贴图注与路网、
-  武大大模型平台四路多模型协同、核心运行效果实测、HK-SEIR 算法与架构、v1->v3 迭代历程、
-  个人贡献与反思展望及致谢。
-- 全部内嵌由实机录制产出的 1920x1080 无损高清运行截图（等比例装裱绝不拉伸变形）。
+《珞珈舆图 · 硅基微城 (SiliconCampus)》10 页参赛演示 PPT 生成器（通俗易懂 + 硬核递进版）
+结构策略：「前 6 页大白话讲清是什么、3 步怎么用、界面看图指路与实战故事；后 4 页展现硬核技术、迭代与贡献」
+视觉风格：与作品一脉相承的「千里江山 · 黛青大漆鎏金装裱」（16:9 宽屏，10 页）
 """
 
 from pathlib import Path
@@ -45,7 +42,6 @@ FONT_MONO = "Consolas"
 
 
 def make_master_backgrounds():
-    """用 Pillow 预渲染两张高精 1920x1080 宋锦暗纹泥金装裱母版底图（封面/封底用 + 内页用）。"""
     TMP_DIR.mkdir(parents=True, exist_ok=True)
     W, H = 1920, 1080
 
@@ -63,13 +59,11 @@ def make_master_backgrounds():
     for k in range(-H, W + H, 40):
         d.line([(k, 0), (k + H, H)], fill=(200, 162, 90, 10), width=1)
         d.line([(k, H), (k + H, 0)], fill=(200, 162, 90, 10), width=1)
-    # 细双线外框 + 四角回纹
     d.rectangle([28, 28, W - 28, H - 28], outline=(200, 162, 90, 145), width=2)
     d.rectangle([38, 38, W - 38, H - 38], outline=(200, 162, 90, 62), width=1)
     c = 22
     for (cx, cy, sx, sy) in [(28, 28, 1, 1), (W - 28, 28, -1, 1), (28, H - 28, 1, -1), (W - 28, H - 28, -1, -1)]:
         d.line([(cx, cy + sy * c), (cx, cy), (cx + sx * c, cy)], fill=(232, 204, 140, 220), width=4)
-    # 顶部细装饰分割线
     d.line([(60, 134), (W - 60, 134)], fill=(200, 162, 90, 88), width=2)
     inner_path = TMP_DIR / "bg_inner.png"
     inner.save(inner_path, format="PNG")
@@ -140,7 +134,6 @@ def add_text(slide, x, y, w, h, text, size=14, color=C_INK, bold=False, font=FON
 
 
 def add_bullets(slide, x, y, w, h, items, size=12.5, color=C_INK, accent=C_GOLD_B, space_after=5):
-    """items: list of (bold_prefix, body_text)"""
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -174,15 +167,11 @@ def add_bullets(slide, x, y, w, h, items, size=12.5, color=C_INK, accent=C_GOLD_
 
 
 def add_header(slide, num_str: str, title: str, subtitle: str, page_no: int):
-    """统一内页黛青漆金页眉 + 页码角标"""
-    # 朱砂编号印
     add_rect(slide, 0.44, 0.34, 0.46, 0.46, fill=C_RED_DK, line=C_GOLD_B, line_w=1.0)
     add_text(slide, 0.44, 0.34, 0.46, 0.46, num_str, size=13, color=C_WHITE, bold=True,
              font=FONT_MONO, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    # 主标题与副标题
     add_text(slide, 1.02, 0.30, 9.6, 0.44, title, size=23, color=C_GOLD_B, bold=True, font=FONT_SERIF)
     add_text(slide, 1.02, 0.69, 9.8, 0.25, subtitle, size=10.5, color=C_MUTED)
-    # 右上作品名 + 页码
     add_text(slide, 10.6, 0.36, 2.3, 0.28, "珞珈舆图 · 硅基微城", size=10.5, color=C_GOLD,
              bold=True, font=FONT_SERIF, align=PP_ALIGN.RIGHT)
     add_text(slide, 10.6, 0.62, 2.3, 0.24, f"P{page_no:02d} / 10", size=10, color=C_MUTED,
@@ -190,7 +179,6 @@ def add_header(slide, num_str: str, title: str, subtitle: str, page_no: int):
 
 
 def add_framed_image(slide, img_path: Path, x, y, w, h, caption: str = "", crop_box=None):
-    """带泥金装裱框 + 保持原图宽高比无变形嵌入高清截图。"""
     cap_h = 0.28 if caption else 0.0
     box_h = h - cap_h
     add_rect(slide, x, y, w, h, fill=C_CARD_DARK, line=C_GOLD, line_w=1.1)
@@ -248,261 +236,273 @@ def build_ppt():
     blank = prs.slide_layouts[6]
 
     # =========================================================================
-    # P1 · 封面页
+    # P1 · 封面页（第一眼大白话看懂定位）
     # =========================================================================
     s1 = prs.slides.add_slide(blank)
     set_bg(s1, cover_bg)
 
-    # 中央朱砂篆印
-    add_rect(s1, 6.26, 1.15, 0.82, 0.82, fill=C_RED_DK, line=C_GOLD_B, line_w=1.8)
-    add_rect(s1, 6.33, 1.22, 0.68, 0.68, fill=None, line=C_WHITE, line_w=0.7)
-    add_text(s1, 6.26, 1.15, 0.82, 0.82, "珞珈", size=21, color=C_WHITE, bold=True,
+    add_rect(s1, 6.26, 1.10, 0.82, 0.82, fill=C_RED_DK, line=C_GOLD_B, line_w=1.8)
+    add_rect(s1, 6.33, 1.17, 0.68, 0.68, fill=None, line=C_WHITE, line_w=0.7)
+    add_text(s1, 6.26, 1.10, 0.82, 0.82, "珞珈", size=21, color=C_WHITE, bold=True,
              font=FONT_SERIF, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # 赛事标签条
-    add_rect(s1, 4.35, 2.22, 4.63, 0.40, fill=C_PANEL, line=C_GOLD, line_w=1.0)
-    add_text(s1, 4.35, 2.22, 4.63, 0.40, "2026 武汉大学数智马拉松大赛 · 参赛作品",
+    add_rect(s1, 4.35, 2.16, 4.63, 0.40, fill=C_PANEL, line=C_GOLD, line_w=1.0)
+    add_text(s1, 4.35, 2.16, 4.63, 0.40, "2026 武汉大学数智马拉松大赛 · 参赛作品",
              size=13, color=C_GOLD_B, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # 主标题与副标题
-    add_text(s1, 0.9, 2.84, 11.53, 1.05, "珞珈舆图 · 硅基微城", size=50, color=C_GOLD_B,
+    add_text(s1, 0.9, 2.76, 11.53, 1.02, "珞珈舆图 · 硅基微城", size=50, color=C_GOLD_B,
              bold=True, font=FONT_SERIF, align=PP_ALIGN.CENTER)
-    add_text(s1, 1.2, 3.86, 10.93, 0.50,
-             "SiliconCampus — 武汉大学一校五区多模型群体动力学推演沙盒",
-             size=20, color=C_INK, bold=True, align=PP_ALIGN.CENTER)
+    add_text(s1, 0.9, 3.80, 11.53, 0.56,
+             "给武汉大学造一座“政策与舆情模拟试验田”——新规上线前，先让 500 位 AI 师生跑一遍",
+             size=18.5, color=C_INK, bold=True, align=PP_ALIGN.CENTER)
 
-    # 泥金分割线
-    add_rect(s1, 4.4, 4.52, 4.53, 0.025, fill=C_GOLD, line=None)
+    add_rect(s1, 4.4, 4.50, 4.53, 0.025, fill=C_GOLD, line=None)
 
-    # 4 枚核心特征徽章
-    tags = ["WGS84 一校五区测绘", "千里江山漆金重彩美工", "500人 HK-SEIR 动力学", "武大平台四路多模型协同"]
+    tags = ["真实还原武大五个校区", "点点按钮 3 步直接上手", "500 位 AI 师生互动推演", "0 元默认可玩 · 兼容大模型"]
     for idx, tg in enumerate(tags):
-        bx = 1.48 + idx * 2.66
-        add_rect(s1, bx, 4.86, 2.46, 0.44, fill=C_CARD, line=C_GOLD, line_w=0.9)
-        add_text(s1, bx, 4.86, 2.46, 0.44, tg, size=11.5, color=C_INK, bold=True,
+        bx = 1.38 + idx * 2.70
+        add_rect(s1, bx, 4.84, 2.50, 0.44, fill=C_CARD, line=C_GOLD, line_w=0.9)
+        add_text(s1, bx, 4.84, 2.50, 0.44, tg, size=11.5, color=C_INK, bold=True,
                  align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # 底部学院与链接信息
-    add_text(s1, 1.2, 5.76, 10.93, 0.36,
-             "申报单位：武汉大学 · 国家网络安全学院     |     零 Token 默认可玩 · 原生支持多模型实时路由",
+    add_text(s1, 1.2, 5.74, 10.93, 0.36,
+             "申报单位：武汉大学 · 国家网络安全学院     |     网页打开即用，无需安装任何软件",
              size=12.5, color=C_SUB, align=PP_ALIGN.CENTER)
-    add_text(s1, 1.2, 6.20, 10.93, 0.34,
-             "在线演示：https://deteluo-coder.github.io/silicon-campus/     ·     开源仓库：github.com/deteluo-coder/silicon-campus",
+    add_text(s1, 1.2, 6.18, 10.93, 0.34,
+             "在线试玩：https://deteluo-coder.github.io/silicon-campus/     ·     开源代码：github.com/deteluo-coder/silicon-campus",
              size=11, color=C_GOLD, font=FONT_MONO, align=PP_ALIGN.CENTER)
 
     # =========================================================================
-    # P2 · 使用场景与现实痛点
+    # P2 · 一句话看懂：它是干什么的？三步怎么用？（零门槛大白话导览）
     # =========================================================================
     s2 = prs.slides.add_slide(blank)
     set_bg(s2, inner_bg)
-    add_header(s2, "01", "使用场景与痛点：为什么武大需要一座数字预演沙盒？",
-               "从“上线后挨骂、辟谣已传遍”的被动救火，跃迁至“落地前先在硅基珞珈跑一遍”的数智预演", 2)
+    add_header(s2, "01", "先说人话：这是干什么的？怎么用？",
+               "零专业门槛 · 30 秒看懂这款武大专属的“校园政策与谣言模拟试验田”", 2)
 
-    pains = [
-        ("痛点一 · 新规缺乏落地前压力测试", C_RED,
-         "图书馆占座新规、大模型论文日志规范、樱花季限流等跨区政策，往往因忽视五大学部作息差异与通勤距离，上线后才暴露执行反弹。"),
-        ("痛点二 · 突发网安谣言难以量化阻断", C_OCHRE,
-         "深夜校园墙疯传“选课数据泄露+钓鱼短链”等社工谣言时，缺乏跨校区传播热力、极化度与有效再生数 Rt 演化的预判手段。"),
-        ("痛点三 · 传统 AI 工具止步于单人对话框", C_CYAN,
-         "常规问答式大模型只能生成单篇建议，无法模拟数百名异质师生在真实空间潮汐与社交网络中的群体涌现与意见极化。"),
+    # 顶部通俗定位横幅
+    add_rect(s2, 0.50, 1.20, 12.33, 1.14, fill=C_PANEL, line=C_GOLD_B, line_w=1.2)
+    add_rect(s2, 0.50, 1.20, 0.12, 1.14, fill=C_JADE, line=None)
+    add_text(s2, 0.78, 1.28, 11.85, 0.34,
+             "一句话说清它是干什么的：把 500 位性格各异的“AI 武大同学”放进真实武大地图里，提前试跑校园新规和突发消息！",
+             size=14.5, color=C_GOLD_B, bold=True)
+    add_text(s2, 0.78, 1.66, 11.85, 0.62,
+             "现实中，学校每次出新规定（比如查占座、改班车）常要“上线后才知道大家骂什么”；深夜校园墙传出假消息时，往往“还没辟谣就已经传遍全校”。\n"
+             "有了这个网页沙盒，不管你是学校老师、学生会还是普通同学，都能像玩《模拟人生》一样，先在电脑里把消息扔进去预演一遍，提前找到最让大家满意的做法。",
+             size=11.3, color=C_INK, line_spacing=1.28)
+
+    # 中部：零门槛 3 步怎么用（大号清晰步骤卡）
+    add_text(s2, 0.52, 2.48, 5.0, 0.32, "怎么用？打开网页只需 3 步：", size=14, color=C_GOLD_B, bold=True, font=FONT_SERIF)
+
+    steps = [
+        ("第一步", "扔进一个校园话题", C_JADE,
+         "点左侧准备好的 4 个热门剧本（或者自己随便打字写一条新通知/传闻），按下绿色「钤印投放」按钮，系统马上把消息广播给全校五个校区。",
+         "例：图书馆离座超 20 分钟自动清座并扣分"),
+        ("第二步", "看 500 人反应，还能直接聊", C_OCHRE,
+         "地图上的绿/黄/红小人（代表赞同/观望/反对）会沿真实校道边走边讨论；右边实时刷新「校园墙」热帖和五个学部的态度，点开任何学生代表都能直接私聊追问！",
+         "例：问问医学生和考研党到底为什么反对"),
+        ("第三步", "改规则发补丁，看风向反转", C_RED,
+         "在左下角试着补一条人性化改进措施（或发辟谣通告），按下红色按钮！立刻看到地图由红转绿、右边曲线直接拐头向上，最后右上角一键导出总结报告。",
+         "例：加上「午晚饭点放宽到 50 分钟」后好评暴涨"),
     ]
-    for i, (pt, acc, desc) in enumerate(pains):
-        cy = 1.24 + i * 1.92
-        add_card(s2, 0.52, cy, 6.05, 1.72, pt, accent=acc)
-        add_text(s2, 0.72, cy + 0.54, 5.68, 1.05, desc, size=12.5, color=C_INK, line_spacing=1.35)
-
-    # 右侧：破局思路 + 4 套武大真实剧本
-    add_card(s2, 6.86, 1.24, 5.95, 2.36, "破局方案：把大模型升维为活体校园社会实验室", accent=C_JADE, fill=C_PANEL)
-    add_bullets(s2, 7.06, 1.78, 5.58, 1.72, [
-        ("投放政策/传闻：", "一键向文理、工学、信息、医学及东西湖网安基地五区播发；"),
-        ("观察潮汐演化：", "实时观测 150~500 名师生沿真实路网通行、跨区辩论与情绪分化；"),
-        ("反事实干预验证：", "随时下发修订补丁或联合辟谣，用曲线拐点量化验证治理成效。"),
-    ], size=12.2, space_after=6)
-
-    add_card(s2, 6.86, 3.82, 5.95, 2.98, "内置四套武汉大学真实语境推演案卷", accent=C_GOLD)
-    scenarios = [
-        ("卷壹 · 跨区馆藏治理", "五馆联动「20分钟离座扫码释放 + 信用分」新规与饭点弹性微调"),
-        ("卷贰 · 网安舆情阻断", "校园墙疯传「选课库泄露 + 境外钓鱼短链」，35km 外网安基地硬核溯源"),
-        ("卷叁 · 数智学术规范", "课程论文开放大模型辅助，强制全量对话日志 vs 隐私脱敏声明卡"),
-        ("卷肆 · 五区交通民生", "樱花季限流与跨学部校巴/网安基地班车调整的多方博弈平衡"),
-    ]
-    for idx, (st, sd) in enumerate(scenarios):
-        sy = 4.34 + idx * 0.58
-        add_rect(s2, 7.08, sy, 1.78, 0.44, fill=C_CARD_DARK, line=C_GOLD, line_w=0.7)
-        add_text(s2, 7.08, sy, 1.78, 0.44, st, size=10.5, color=C_GOLD_B, bold=True,
+    for i, (num, stitle, acc, body, ex) in enumerate(steps):
+        sx = 0.50 + i * 4.20
+        add_rect(s2, sx, 2.86, 3.92, 2.74, fill=C_CARD, line=C_GOLD, line_w=0.9)
+        add_rect(s2, sx, 2.86, 3.92, 0.08, fill=acc, line=None)
+        # 步骤小徽章
+        add_rect(s2, sx + 0.16, 3.04, 0.90, 0.32, fill=acc, line=None)
+        add_text(s2, sx + 0.16, 3.04, 0.90, 0.32, num, size=11, color=C_BG, bold=True,
                  align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        add_text(s2, 8.96, sy + 0.02, 3.72, 0.44, sd, size=10.8, color=C_SUB, valign=MSO_ANCHOR.MIDDLE)
+        add_text(s2, sx + 1.16, 3.03, 2.64, 0.34, stitle, size=14, color=C_GOLD_B, bold=True, font=FONT_SERIF)
+        add_text(s2, sx + 0.16, 3.48, 3.60, 1.46, body, size=11.2, color=C_INK, line_spacing=1.28)
+        # 底部大白话例子条
+        add_rect(s2, sx + 0.14, 5.02, 3.64, 0.46, fill=C_CARD_DARK, line=acc, line_w=0.6)
+        add_text(s2, sx + 0.22, 5.04, 3.48, 0.42, ex, size=10.0, color=acc, valign=MSO_ANCHOR.MIDDLE)
+
+        if i < 2:
+            arr = s2.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(sx + 3.96), Inches(4.06), Inches(0.20), Inches(0.32))
+            arr.fill.solid()
+            arr.fill.fore_color.rgb = C_GOLD_B
+            arr.line.fill.background()
+
+    # 底部：能测哪些武大身边事（4 个接地气场景卡）
+    add_text(s2, 0.52, 5.74, 8.0, 0.28, "已内置 4 个武大师生最关心的日常剧本（开箱点一下就能试跑）：",
+             size=11.5, color=C_SUB, bold=True)
+    quick_cases = [
+        ("占座怎么管？", "五馆离座 20 分钟扫码清座新规", C_JADE),
+        ("谣言怎么拦？", "深夜“选课泄露”假链接防骗辟谣", C_RED),
+        ("AI 论文怎么交？", "开放用 AI 但要交全量聊天记录", C_CYAN),
+        ("赏樱怎么分流？", "樱花季限流与外校区班车平衡", C_OCHRE),
+    ]
+    for i, (qt, qd, acc) in enumerate(quick_cases):
+        qx = 0.50 + i * 3.12
+        add_rect(s2, qx, 6.08, 2.96, 0.90, fill=C_PANEL, line=C_GOLD, line_w=0.7)
+        add_rect(s2, qx, 6.08, 0.07, 0.90, fill=acc, line=None)
+        add_text(s2, qx + 0.16, 6.14, 2.70, 0.30, qt, size=12, color=C_GOLD_B, bold=True)
+        add_text(s2, qx + 0.16, 6.46, 2.70, 0.44, qd, size=10.2, color=C_SUB)
 
     # =========================================================================
-    # P3 · 作品定位与空间测绘破局（全幅大舆图）
+    # P3 · 看图秒懂界面：左控场、中看图、右看民意（大白话界面导览）
     # =========================================================================
     s3 = prs.slides.add_slide(blank)
     set_bg(s3, inner_bg)
-    add_header(s3, "02", "空间与美学破局：《千里江山》博物级一校五区真实舆图",
-               "告别 AI 廉价赛博风与纯白简陋几何块，以 WGS84 测绘级精度与黛青漆金装裱重构数字武大", 3)
+    add_header(s3, "02", "界面长什么样？一张图看懂怎么操作",
+               "摒弃花哨难懂的极客面板，采用《千里江山》国风画卷布局：左发指令、中看武大、右看民意", 3)
 
     add_framed_image(s3, SHOT_DIR / "01_overview_xuan.png", 0.50, 1.22, 8.85, 5.75,
-                     "实机总览：深黛青松烟大漆外框 × 西北 315° 立体青绿晕渲古绢舆图 × 东西湖网安基地独立分幅")
+                     "实机主界面：深黛青漆金外框衬托重彩青绿武大地图，支持在线打开即玩（默认 0 费用）")
 
-    kpis = [
-        ("一校五区", "WGS84 实景坐标 + 35km 飞地分幅", C_JADE,
-         "完整映射文理、工学、信息、医学四学部与东西湖国家网安基地，支持五区分块平滑变焦与三级语义 LOD。"),
-        ("315° 立体晕渲", "预烘焙山体光影 × 东湖三层水深", C_GOLD,
-         "NumPy + Pillow 离线生成珞珈山/狮子山立体晕渲与熟绢肌理，辅以东湖三层水色、常绿阔叶林与校外城市街廓。"),
-        ("500 人 60fps", "双层混合 ABM × 默认 0 Token", C_CYAN,
-         "18 位领航代表与最高 482 名 TypedArray 学生协同运行；未填 API Key 时本地引擎零成本满血推演。"),
+    guide = [
+        ("左栏 · 像导演一样控场", "选话题 · 调人数 · 发补救措施", C_JADE,
+         "上半区选剧本或自己写通知点投放；中间可随时把人数从 150 调到 500 人、调 1~3 倍速；下半区随时发政策补丁或辟谣公告。"),
+        ("中屏 · 会动的真实武大地图", "五个校区一键切换 · 放大看细节", C_GOLD,
+         "按真实地理还原文理、工学、信息、医学和 35 公里外的东西湖网安基地；绿点赞同、黄点观望、红点反对，东北角自带手绘图例。"),
+        ("右栏 · 实时民意与私聊窗", "看五个学部投票 · 刷校园墙 · 聊代表", C_CYAN,
+         "第一页看五区分块支持率与曲线走势；第二页刷 18 位同学的「校园墙」热评；第三页点开任意代表直接发消息互动采访！"),
     ]
-    for i, (big, sub, acc, txt) in enumerate(kpis):
+    for i, (big, sub, acc, txt) in enumerate(guide):
         ky = 1.22 + i * 1.97
         add_rect(s3, 9.56, ky, 3.30, 1.81, fill=C_CARD, line=C_GOLD, line_w=0.9)
         add_rect(s3, 9.56, ky, 3.30, 0.06, fill=acc, line=None)
-        add_text(s3, 9.72, ky + 0.14, 2.98, 0.42, big, size=21, color=C_GOLD_B, bold=True, font=FONT_SERIF)
-        add_text(s3, 9.72, ky + 0.54, 2.98, 0.26, sub, size=10.5, color=acc, bold=True)
-        add_text(s3, 9.72, ky + 0.84, 2.98, 0.90, txt, size=10.8, color=C_SUB, line_spacing=1.26)
+        add_text(s3, 9.72, ky + 0.14, 2.98, 0.36, big, size=16.5, color=C_GOLD_B, bold=True, font=FONT_SERIF)
+        add_text(s3, 9.72, ky + 0.52, 2.98, 0.26, sub, size=10.5, color=acc, bold=True)
+        add_text(s3, 9.72, ky + 0.82, 2.98, 0.92, txt, size=10.6, color=C_SUB, line_spacing=1.26)
 
     # =========================================================================
-    # P4 · 核心功能全景：先绘后贴图注图例 + 四级真实路网 + 小白车
+    # P4 · 地图有多逼真？手绘图例、真实校道与武大小白车
     # =========================================================================
     s4 = prs.slides.add_slide(blank)
     set_bg(s4, inner_bg)
-    add_header(s4, "03", "核心功能精雕：先绘后贴图注图例 × 四级路网防乱窜",
-               "16+ 类 4x 超采样手绘图元地图/图例同源复用，全源 Dijkstra 寻路与 4 辆武大小白车有序巡航", 4)
+    add_header(s4, "03", "细节有多逼真？真实地标、看懂图例、小人不乱窜",
+               "拒绝粗糙色块和穿墙乱跑：先手绘高清图例再贴到地图上，500 位师生和 4 辆小白车严格按校道通行", 4)
 
-    # 上排三张实机放大特写（精准裁剪中央画布核心区域，展示惊人美工细节！）
     add_framed_image(s4, SHOT_DIR / "02_legend_full.png", 0.50, 1.22, 3.98, 3.62,
-                     "先绘后贴：东北角《图注图例》全览与地图 100% 同源",
+                     "地图东北角自带《图注图例》全览：图标和地图长得一模一样",
                      crop_box=(0.45, 0.13, 0.78, 0.88))
     add_framed_image(s4, SHOT_DIR / "03_wenli_closeup.png", 4.67, 1.22, 4.00, 3.62,
-                     "文理学部特写：老图、老斋舍百步梯、樱花大道与斑马线",
+                     "放大看文理学部：老图、老斋舍百步梯、樱花大道与斑马线",
                      crop_box=(0.20, 0.14, 0.73, 0.92))
     add_framed_image(s4, SHOT_DIR / "04_cyber_base.png", 8.86, 1.22, 3.97, 3.62,
-                     "东西湖网安基地：竹简馆、圆堡土楼与晴雨空中连廊",
+                     "单独画框展示 35km 外网安基地：竹简图书馆、土楼圆堡与空中连廊",
                      crop_box=(0.21, 0.14, 0.72, 0.92))
 
-    # 下排三张功能详解卡片
     feats = [
-        ("先绘后贴 · 16+ 类 4x 超采样精绘图元", C_GOLD, [
-            ("古建地标：", "老图重檐八角鎏金宝顶、老斋舍四栋连体百步梯、国立武大六柱牌坊；"),
-            ("现代场馆：", "万林折面巨石、九一二八道跑道、凌波门栈桥、竹简馆与双环土楼。"),
+        ("先画图例再上图 · 29 座武大真地标", C_GOLD, [
+            ("一眼认出母校：", "精绘樱顶八角老图、老斋舍百步梯、国立武大牌坊、万林博物馆、九一二操场与凌波门栈桥；"),
+            ("立体山水画感：", "离线烘焙珞珈山/狮子山光影、东湖深浅水色、樱花林与绿树，告别单调白底。"),
         ]),
-        ("四级真实路网 · 严禁小人穿楼越湖乱窜", C_JADE, [
-            ("五类截面：", "沥青主干道虚线、林荫大道斑马线、石阶横纹、八一路地下通道与空中连廊；"),
-            ("靠右分道：", "全源 Dijkstra O(1) 查表，师生沿行进方向右侧人行道有序分道通行。"),
+        ("四级真实校道 · 彻底杜绝小人乱窜", C_JADE, [
+            ("路网画到细节：", "区分八一路/东湖南路沥青虚线、林荫道斑马线、百步梯石阶、过街地下通道和空中连廊；"),
+            ("守规矩靠右走：", "所有学生从楼门出发、沿最短校道靠右分道走，绝不穿墙、翻山或掉进东湖。"),
         ]),
-        ("武大“小白车”环线 + 智能路名悬停", C_RED, [
-            ("校巴节律：", "4 辆象牙白琉璃绿小白车沿跨学部大环线巡航并在 8 大站点微停；"),
-            ("互动测绘：", "鼠标悬停任意道路或地标即鎏金高亮，弹出真实路名与建筑铭签。"),
+        ("4 辆武大“小白车” + 鼠标指路提示", C_RED, [
+            ("校园活起来了：", "4 辆象牙白绿腰线「小白车」沿跨学部环线匀速开行，到站自动微停上下客；"),
+            ("边看边认路：", "鼠标移到任意一条路或一栋楼，自动高亮并弹出真实路名与建筑名字。"),
         ]),
     ]
     for i, (ft, acc, blts) in enumerate(feats):
         fx = 0.50 + i * 4.18
         add_card(s4, fx, 5.04, 3.98, 1.98, ft, accent=acc)
-        add_bullets(s4, fx + 0.14, 5.54, 3.74, 1.40, blts, size=10.8, space_after=5)
+        add_bullets(s4, fx + 0.14, 5.54, 3.74, 1.40, blts, size=10.6, space_after=5)
 
     # =========================================================================
-    # P5 · AI 使用方式（核心加分页）：武大大模型平台四路多模型协同
+    # P5 · AI 怎么用？给不同性格师生配 4 种“AI 大脑”
     # =========================================================================
     s5 = prs.slides.add_slide(blank)
     set_bg(s5, inner_bg)
-    add_header(s5, "04", "AI 使用方式：武汉大学大模型平台四路异质模型协同",
-               "依角色认知人格差异化路由 4 路大模型，以「混合双层 + 默认零消耗」兼顾推理深度与演示零风险", 5)
+    add_header(s5, "04", "AI 怎么用？给不同性格的师生配 4 种专属大模型",
+               "对接武汉大学大模型平台：18 位带头发言代表各司其职，同时支持“0 Token 免费本地模式”防演示断网", 5)
 
-    # 左侧：四路多模型认知槽位卡片
-    add_card(s5, 0.50, 1.22, 6.22, 4.12, "四路异质认知模型路由矩阵（OpenAI 兼容统一网关）", accent=C_JADE, fill=C_PANEL)
+    add_card(s5, 0.50, 1.22, 6.22, 4.12, "为什么用 4 个不同模型？让校园里的声音像真人一样多元", accent=C_JADE, fill=C_PANEL)
     slots = [
-        ("甲 · 实证核查槽", "DeepSeek-R1", C_CYAN, "网安陈墨白 / 法学沈清和 / 计算机林知远 / 临床白杏林 —— 擅长域名溯源、程序正义与证据推理"),
-        ("乙 · 公共传播槽", "Qwen2.5-72B", C_JADE, "新传苏念樱 / 权益部许星河 / AI院顾言之 —— 擅长提炼跨区共识、公共议程设置与折中微调"),
-        ("丙 · 群体共鸣槽", "GLM-4-Plus", C_RED, "水院陆燃 / 考研周卷卷 / 樱园唐小满 / 圆堡方圆 —— 精准刻画一线体感、共情与情绪放大"),
-        ("丁 · 博弈综述槽", "DeepSeek-V3", C_OCHRE, "弘毅赵明轩 / 遥感叶知微 / 隐私秦溯光 + 总控 —— 机制漏洞洞察与结构化复盘报告总纂"),
+        ("爱查证据的理性派", "DeepSeek-R1", C_CYAN, "网安陈墨白 / 法学沈清和 / 计算机林知远 / 临床白杏林 —— 擅长查漏洞、抠规则、摆实证"),
+        ("会沟通的传播派", "Qwen2.5-72B", C_JADE, "新传苏念樱 / 权益部许星河 / AI院顾言之 —— 擅长汇总各方痛点、提折中方案与校园墙发声"),
+        ("接地气的情绪派", "GLM-4-Plus", C_RED, "水院陆燃 / 考研周卷卷 / 樱园新生唐小满 / 圆堡方圆 —— 真实还原一线干饭、自习与焦虑体感"),
+        ("看全局的复盘派", "DeepSeek-V3", C_OCHRE, "弘毅赵明轩 / 遥感叶知微 / 隐私秦溯光 + 报告总纂 —— 洞察博弈漏洞并撰写总结报告"),
     ]
     for idx, (sname, model, col, desc) in enumerate(slots):
         sy = 1.76 + idx * 0.86
         add_rect(s5, 0.70, sy, 5.82, 0.76, fill=C_CARD_DARK, line=col, line_w=0.9)
         add_rect(s5, 0.70, sy, 0.08, 0.76, fill=col, line=None)
-        add_text(s5, 0.88, sy + 0.05, 2.6, 0.28, sname, size=12, color=C_GOLD_B, bold=True)
+        add_text(s5, 0.88, sy + 0.05, 2.8, 0.28, sname, size=12, color=C_GOLD_B, bold=True)
         add_rect(s5, 4.72, sy + 0.07, 1.66, 0.26, fill=C_PANEL, line=col, line_w=0.8)
         add_text(s5, 4.72, sy + 0.07, 1.66, 0.26, model, size=9.5, color=col, bold=True,
                  font=FONT_MONO, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
         add_text(s5, 0.88, sy + 0.36, 5.52, 0.36, desc, size=10.2, color=C_SUB)
 
-    # 左下：AI 工程化双亮点
-    add_card(s5, 0.50, 5.52, 6.22, 1.50, "安全代理与 AI 辅助工程双闭环", accent=C_GOLD)
+    add_card(s5, 0.50, 5.52, 6.22, 1.50, "既省钱又安全的“双引擎”设计", accent=C_GOLD)
     add_bullets(s5, 0.68, 6.02, 5.90, 0.94, [
-        ("零消耗 + 密钥零泄露：", "默认本地引擎 0 Token 运行；Live 模式经 Python 代理隐藏 .env 密钥并容错 DeepSeek <think> 标签。"),
-        ("Skill 驱动 AI Coding：", "全流程沉淀 6 套可复用领域 Skill，指导 AI 完成空间测绘、精绘图元、路网寻路与端到端回归验收。"),
+        ("平时体验不花一分钱：", "没填 API Key 时自动用本地仿真引擎（0 Token），断网或在 GitHub 网页也能流畅演示。"),
+        ("接入平台密钥不泄露：", "开启实时 API 后经本地 Python 代理安全转发，避免把活动 Key 暴露在浏览器前端。"),
     ], size=10.6, space_after=4)
 
-    # 右侧：实机多模型路由配置截图 + 模型效能计量说明
     add_framed_image(s5, SHOT_DIR / "05_multimodel_router.png", 6.94, 1.22, 5.88, 4.12,
-                     "实机界面：武汉大学大模型服务平台四路路由配置与连通性核验弹窗",
+                     "实机设置页：一键在「0 Token 本地引擎」与「武大大模型平台 4 路接口」间切换",
                      crop_box=(0.27, 0.14, 0.73, 0.86))
-    add_card(s5, 6.94, 5.52, 5.88, 1.50, "为什么用“双层混合”而非 500 人全调 LLM？", accent=C_RED)
+    add_card(s5, 6.94, 5.52, 5.88, 1.50, "为什么是「18 位代表 + 482 名同学」混合跑？", accent=C_RED)
     add_bullets(s5, 7.12, 6.02, 5.56, 0.94, [
-        ("降本 96% 以上：", "仅 18 位关键领航代表调用多模型语义推理，482 名学生由本地向量化 HK-SEIR 驱动。"),
-        ("实时可观测：", "右栏同步计量各模型槽位调用数、Token 消耗、响应延迟与有效跨群说服人次。"),
+        ("省下 96% 调用费：", "如果 500 人全调大模型又慢又贵；让 18 位代表用大模型发言、带动 482 人演化，又快又省。"),
+        ("效能实时看得见：", "右栏同步统计 4 个模型各调用了多少次、花了多少 Token、成功说服了多少同学。"),
     ], size=10.6, space_after=4)
 
     # =========================================================================
-    # P6 · 核心运行效果实测对比（《网安钓鱼谣言》阻断实战）
+    # P6 · 实战故事：一条“选课泄露”假消息怎么被一键拦住？
     # =========================================================================
     s6 = prs.slides.add_slide(blank)
     set_bg(s6, inner_bg)
-    add_header(s6, "05", "核心运行效果：《网安钓鱼谣言》跨区传播与一键阻断实测",
-               "真实复现“深夜选课数据泄露+钓鱼短链”引发本部恐慌、网安基地率先识破与联合辟谣拐点反转全过程", 6)
+    add_header(s6, "05", "实测效果：看一条“选课泄露”诈骗谣言如何被瞬间反转",
+               "真实演练网安场景：深夜冒出钓鱼短链 → 本部恐慌蔓延 → 网安基地一眼识破 → 联合辟谣全校转绿", 6)
 
     add_framed_image(s6, SHOT_DIR / "06_rumor_wall.png", 0.50, 1.22, 6.04, 3.68,
-                     "【干预前】五区同步分化：本部恐慌扩散，35km 外网安基地率先发帖拆穿 .top 钓鱼域名")
+                     "【辟谣前】本部很多同学慌了（变红），但 35km 外网安基地 100% 识破假域名（全绿）")
     add_framed_image(s6, SHOT_DIR / "07_intervention_reversal.png", 6.78, 1.22, 6.04, 3.68,
-                     "【干预后】下发联合溯源通告：朱砂辟谣涟漪扩散，「干预」拐点后理性曲线强势拉升")
+                     "【发辟谣通告后】全校泛起辟谣涟漪，右边绿线在「干预」红虚线处垂直拉升至近 100%")
 
-    # 底部：左两块量化亮点 + 右一块大脑透视私聊小图
-    add_card(s6, 0.50, 5.08, 4.10, 1.94, "跨区空间异质性与拐点反转", accent=C_JADE)
+    add_card(s6, 0.50, 5.08, 4.10, 1.94, "这一幕说明了什么价值？", accent=C_JADE)
     add_bullets(s6, 0.68, 5.58, 3.78, 1.38, [
-        ("空间分化真实：", "东西湖网安基地初始理性率显著领先，本部与杏园易受匿名截图恐慌扰动；"),
-        ("干预立竿见影：", "下发「域名 WHOIS 溯源辟谣」后，Rt 有效再生数回落，SEIR 免疫核实态跃升。"),
+        ("能看出不同学部差异：", "网安学院同学专业敏感度高、最早发帖拆穿；其他学部大一新生容易轻信转发；"),
+        ("能验证哪招辟谣最管用：", "比起空泛喊话，发出「域名溯源铁证」后恐慌几乎瞬间清零。"),
     ], size=10.6, space_after=5)
 
-    add_card(s6, 4.78, 5.08, 3.86, 1.94, "一对一代表大脑透视与深谈", accent=C_OCHRE)
+    add_card(s6, 4.78, 5.08, 3.86, 1.94, "还能点开人物直接“面对面”聊天", accent=C_OCHRE)
     add_bullets(s6, 4.96, 5.58, 3.54, 1.38, [
-        ("白盒可解释：", "点击任意代表名章，实时透视立场刻度、内心独白与逐轮记忆时间线；"),
-        ("实时互动说服：", "调研员可直接对话陈墨白等代表，现场验证论据对其立场的真实撬动。"),
+        ("看清他在想什么：", "点任意代表名章，直接看到他的态度刻度、心里话和刚才和谁吵过架；"),
+        ("当场互动采访：", "像右侧这样直接问网安代表陈墨白怎么防钓鱼，他会按自己人设实时回复。"),
     ], size=10.6, space_after=5)
 
     add_framed_image(s6, SHOT_DIR / "08_leader_inspector.png", 8.82, 5.08, 4.00, 1.94,
-                     "实机特写：国家网安学院陈墨白大脑透视与私聊",
+                     "实机特写：点开网安学院陈墨白，实时查看想法并私聊互动",
                      crop_box=(0.76, 0.11, 0.995, 0.56))
 
     # =========================================================================
-    # P7 · 群体动力学算法与全栈技术架构
+    # P7 · 底层硬核支撑：让模拟像真社会一样的数学模型与工程架构
     # =========================================================================
     s7 = prs.slides.add_slide(blank)
     set_bg(s7, inner_bg)
-    add_header(s7, "06", "算法内核与技术架构：数学严谨性与零依赖工程美学",
-               "将复杂社会计算模型压缩至浏览器毫秒级实时求解，一键输出决策级 Markdown 复盘案卷", 7)
+    add_header(s7, "06", "硬核内核：为什么 500 人的讨论规律这么像真实校园？",
+               "前台简单好玩，后台扎扎实实跑着社会计算动力学模型与零依赖轻量架构", 7)
 
-    # 左半：数学模型卡片
-    add_card(s7, 0.50, 1.22, 6.08, 5.78, "耦合 HK-SEIR 网络动力学与实时宏观指标体系", accent=C_CYAN, fill=C_PANEL)
+    add_card(s7, 0.50, 1.22, 6.08, 5.78, "三大核心算法机制（全部在浏览器本地毫秒级计算）", accent=C_CYAN, fill=C_PANEL)
     algo_blocks = [
-        ("1. 双层耦合传播拓扑（线下潮汐 × 线上跨区）", C_JADE,
-         "• 线下共现层：O(N) 空间网格哈希（72px 单元格 + 9 宫格邻域检索），消除 O(N²) 性能瓶颈；\n• 线上校园墙层：Barabási-Albert 无标度网络，每位学生关注 2~3 位跨学部 KOL，实现 35km 瞬时共振。"),
-        ("2. 情绪耦合 Hegselmann-Krause (HK) 有限信任演化", C_GOLD,
-         "• 动态信任窗 εᵢ(t) = ε₀ · (1 + 0.35 · arousalᵢ)，仅当 |sᵢ - sⱼ| ≤ εᵢ 时按影响力加权融合；\n• 图书馆与凌波门场域自动平复情绪唤醒度，真实模拟物理空间对理性讨论的锚定作用。"),
-        ("3. SEIR 状态机 + 三大数理观测指标", C_RED,
-         "• 易感(S) → 潜伏(E) → 主动扩散(I) → 理性免疫(R)，支持全校/定向学部/定向 KOL 三类干预；\n• 实时解算 Esteban-Ray 群体极化度 P、香农观点熵 H 与有效再生数 Rt，一目了然评估风险。"),
+        ("1. 线下擦肩 + 线上刷墙，双层社交网同时传播", C_JADE,
+         "• 线下同处一地：用 O(N) 空间网格哈希，快速找出在同一食堂/教室附近相遇的同学互相影响；\n• 线上刷校园墙：用 Barabási-Albert 无标度网络，让 35 公里外的网安基地与本部瞬间共振。"),
+        ("2. 不是谁说话都听：情绪耦合 HK 有限信任模型", C_GOLD,
+         "• 观点差距在信任窗 εᵢ 内才会互相说服，差距太大反而各执一词（真实还原“回声室”现象）；\n• 走进图书馆或东湖凌波门时情绪唤醒度自然平复，体现真实校园环境对讨论氛围的影响。"),
+        ("3. 传播状态机（SEIR）+ 三项一眼看懂的体检指标", C_RED,
+         "• 每个学生经历「未听说(S) → 刚听说(E) → 积极转发(I) → 理性免疫(R)」完整演化过程；\n• 实时算出群体极化度 P（吵得有多撕裂）、观点熵 H（意见多分散）与传播再生数 Rt。"),
     ]
     for i, (at, col, body) in enumerate(algo_blocks):
         ay = 1.78 + i * 1.68
         add_rect(s7, 0.72, ay, 5.64, 1.52, fill=C_CARD_DARK, line=col, line_w=0.8)
         add_text(s7, 0.88, ay + 0.08, 5.32, 0.30, at, size=12, color=col, bold=True)
-        add_text(s7, 0.88, ay + 0.42, 5.32, 1.02, body, size=10.6, color=C_INK, line_spacing=1.28)
+        add_text(s7, 0.88, ay + 0.42, 5.32, 1.02, body, size=10.5, color=C_INK, line_spacing=1.28)
 
-    # 右上：4 层极简架构图
-    add_card(s7, 6.80, 1.22, 6.02, 2.98, "零构建、零外部前端依赖的四层工程架构", accent=C_GOLD)
+    add_card(s7, 6.80, 1.22, 6.02, 2.98, "轻巧好部署的四层全栈架构（零外部前端框架）", accent=C_GOLD)
     layers = [
-        ("渲染与交互层", C_GOLD, "60fps Canvas 2D · 离屏地形烘焙 · 4x Sprite Atlas · 纯 SVG 曲线/拓扑"),
-        ("群体动力学层", C_JADE, "Float32Array 内存布局 · 全源 Dijkstra 路网 · 靠右分道 · 小白车状态机"),
-        ("多模型认知层", C_CYAN, "4 路 OpenAI 兼容调度 · 异步队列防抖 · 本地零 Token 语料无缝降级"),
-        ("部署与安全层", C_RED, "Python 3 零依赖代理（CORS+密钥隔离）· GitHub Pages 纯静态一键直达"),
+        ("地图渲染层", C_GOLD, "60fps Canvas 2D · 离屏山体烘焙 · 4x 手绘图元库 · 纯 SVG 统计图"),
+        ("人群与路网层", C_JADE, "Float32Array 高速内存 · 全源 Dijkstra 寻路 · 靠右分道 · 小白车巡航"),
+        ("大模型认知层", C_CYAN, "4 路 OpenAI 兼容调度 · 防卡顿异步队列 · 本地 0 Token 引擎兜底"),
+        ("安全与发布层", C_RED, "零依赖 Python 代理（防 CORS 与密钥泄露）· GitHub Pages 在线直连"),
     ]
     for i, (ln, col, ld) in enumerate(layers):
         ly = 1.74 + i * 0.58
@@ -512,53 +512,51 @@ def build_ppt():
         add_rect(s7, 8.64, ly, 3.98, 0.46, fill=C_PANEL, line=C_GOLD, line_w=0.5)
         add_text(s7, 8.74, ly, 3.80, 0.46, ld, size=10.0, color=C_SUB, valign=MSO_ANCHOR.MIDDLE)
 
-    # 右下：一键推演复盘报告实机截图
     add_framed_image(s7, SHOT_DIR / "09_report_modal.png", 6.80, 4.38, 6.02, 2.62,
-                     "实机效果：一键汇编含五区对照表、KOL 排行与四路模型能耗的 Markdown 决策报告",
+                     "推演完一键导出结构化复盘报告：五区对比表、关键人物与模型能耗全齐备",
                      crop_box=(0.25, 0.06, 0.75, 0.72))
 
     # =========================================================================
-    # P8 · 开发迭代历程（v0.1 -> v1.0 -> v2.0 -> v3.0）
+    # P8 · 开发迭代历程（三次推翻重做，越打磨越惊艳）
     # =========================================================================
     s8 = prs.slides.add_slide(blank)
     set_bg(s8, inner_bg)
-    add_header(s8, "07", "开发迭代历程：从 10 人原型到博物级五区沙盒的三次自我重构",
-               "面对“空间失真、审美模板化、美工简陋、小人乱窜”四大痛点，以领域 Skill 驱动三轮彻底迭代", 8)
+    add_header(s8, "07", "开发迭代历程：从 10 人粗糙方格到博物级五区沙盒",
+               "不满足于“能跑就行”，针对空间失真、AI 味太重、美工简陋和小人乱窜连做三轮彻底重构", 8)
 
     stages = [
-        ("v1.0 · 原型验证期", "10 人抽象等距网格", C_MUTED, [
-            ("跑通闭环：", "搭建零依赖 Python 多模型代理、校园墙与一键报告基础链路；"),
-            ("自查痛点：", "抽象方格严重脱离武大真实格局；深蓝赛博风模板感重；10 人无法涌现群体规律。"),
+        ("v1.0 · 早期原型", "10 人小方格 + 深蓝赛博风", C_MUTED, [
+            ("跑通想法：", "做出基础 Python 代理、校园墙发帖和报告导出闭环；"),
+            ("发现硬伤：", "方格地图完全不像武大；紫蓝赛博风模板感重；10 个人吵不出群体趋势。"),
         ]),
-        ("v2.0 · 空间与算法重构", "一校五区 × 500 人 HK-SEIR", C_CYAN, [
-            ("沉淀 3 套 Skill：", "落地空间测绘、编辑图志 UI 与大规模 ABM 规范；"),
-            ("核心跃升：", "WGS84 校核 29 地标 + 东西湖分幅飞地；升级 500 人混合动力学与 0 Token 双引擎。"),
+        ("v2.0 · 空间与规模重塑", "真实五区地图 × 500 人演化", C_CYAN, [
+            ("先立规矩再写码：", "沉淀 3 套开发规范（地理测绘、人文图志 UI、大规模 ABM）；"),
+            ("大幅升级：", "按真实坐标定位 29 地标 + 东西湖分幅画框；扩展到 500 人并支持 0 Token 免费跑。"),
         ]),
-        ("v3.0 · 博物美工与防乱窜", "重彩青绿 × 四级真实路网", C_GOLD_B, [
-            ("再补 3 套 Skill：", "离屏 4x 精绘图元、四级路网寻路与黛青大漆鎏金装裱；"),
-            ("细节打磨：", "编写脚本消除 15 处压路冲突；全员靠右沿路行走 + 4 辆小白车；1440×900 浏览器零误差验收。"),
+        ("v3.0 · 美工与路网精修", "千里江山漆金 × 严禁小人乱窜", C_GOLD_B, [
+            ("再补 3 套美术规范：", "离屏 4x 精绘图元、四级路网寻路与黛青大漆鎏金装裱；"),
+            ("抠到像素级：", "写脚本清零 15 处建筑压路；全员靠右沿路走 + 4 辆小白车；浏览器 0 报错验收。"),
         ]),
     ]
     for i, (st, sub, acc, blts) in enumerate(stages):
         sx = 0.50 + i * 4.18
         add_card(s8, sx, 1.24, 3.98, 2.84, st, accent=acc, fill=C_PANEL if i == 2 else C_CARD)
         add_text(s8, sx + 0.16, 1.72, 3.68, 0.28, sub, size=11, color=acc, bold=True)
-        add_bullets(s8, sx + 0.14, 2.04, 3.74, 1.94, blts, size=10.8, space_after=6)
+        add_bullets(s8, sx + 0.14, 2.04, 3.74, 1.94, blts, size=10.6, space_after=6)
         if i < 2:
             arr = s8.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(sx + 4.00), Inches(2.50), Inches(0.16), Inches(0.28))
             arr.fill.solid()
             arr.fill.fore_color.rgb = C_GOLD
             arr.line.fill.background()
 
-    # 下半区：双画卷颜值展示 + 真实工程排障清单
     add_framed_image(s8, SHOT_DIR / "10_sumi_overview.png", 0.50, 4.28, 6.20, 2.74,
-                     "v3.0 双画卷模式实机演示：一键切换「松烟碑拓卷」，兼顾暗光展演与古典审美")
+                     "v3.0 额外支持一键切换「松烟碑拓卷」，满足深色展演偏好")
 
-    add_card(s8, 6.94, 4.28, 5.88, 2.74, "AI Coding 真实工程攻关与自动化验收记录", accent=C_JADE)
+    add_card(s8, 6.94, 4.28, 5.88, 2.74, "与 AI 结对攻克的真实工程坑", accent=C_JADE)
     add_bullets(s8, 7.12, 4.80, 5.56, 2.12, [
-        ("拓扑防压路校验：", "编写 tools/check_layout.py 自动扫描 29 地标与 57 路段距离，清零 15 处建筑压路与入湖问题；"),
-        ("深度思维链兼容：", "在 llmClient 中剥离 DeepSeek-R1 <think> 推理段并做 JSON 容错提取，确保长链解析零崩溃；"),
-        ("浏览器自动化回归：", "在 1440×900 与 1600×900 视口逐项修复图例避让、比例尺留白、侧栏高度与单行对齐，实现 0 控制台报错。"),
+        ("防建筑压路脚本：", "编写自动校验脚本扫描 29 地标与 57 路段距离，清零 15 处压路和入湖穿帮；"),
+        ("兼容推理模型输出：", "自动剥离 DeepSeek-R1 思考标签并做 JSON 容错解析，杜绝长文本报错卡死；"),
+        ("全自动视觉回归：", "实机跑浏览器逐项修复图例遮挡、比例尺重叠、侧栏裁切与字幕字库，确保 0 报错。"),
     ], size=10.6, space_after=6)
 
     # =========================================================================
@@ -566,19 +564,19 @@ def build_ppt():
     # =========================================================================
     s9 = prs.slides.add_slide(blank)
     set_bg(s9, inner_bg)
-    add_header(s9, "08", "个人贡献、反思总结与未来演进",
-               "明确人机协同边界：人类主导问题洞察、武大场景校准与审美把关，AI 赋能高密度全栈实现", 9)
+    add_header(s9, "08", "个人贡献、坦诚反思与未来拓展",
+               "清晰分工：人定方向、校武大真景、把审美与验收关；AI 承担高密度编码、绘图与素材生成", 9)
 
-    add_card(s9, 0.50, 1.24, 6.04, 5.76, "个人主导贡献与人机协同分工", accent=C_GOLD, fill=C_PANEL)
+    add_card(s9, 0.50, 1.24, 6.04, 5.76, "我的核心主导工作", accent=C_GOLD, fill=C_PANEL)
     contrib = [
-        ("1. 创意选题与网安跨学科融合", C_RED,
-         "结合国家网络安全学院专业背景，提出将“政策预演 + 钓鱼谣言阻断 + 35km 飞地联防”融入校园微观社会实验室，打破传统单一对话工具局限。"),
-        ("2. 武大一校五区地理与人文校核", C_JADE,
-         "逐一核定樱顶老图、老斋舍百步梯、八一路过街地下通道、东湖南路、小白车环线及东西湖竹简馆/时尚圆堡等真实地标拓扑与 18 位师生人格设定。"),
-        ("3. 三轮严格产品验收与审美决策", C_GOLD_B,
-         "主动叫停初版“AI 模板感、纯白寡淡、建筑粗糙、小人乱窜”等问题，确立《千里江山》黛青漆金装裱与“先绘后贴图注图例”设计铁律。"),
-        ("4. 开源交付与零门槛部署打磨", C_CYAN,
-         "统筹开源仓库规范、密钥零泄露安全设计、GitHub Pages 在线直达部署以及 1080P 全流程演示视频与参赛材料整合。"),
+        ("1. 选题破局与网安专业结合", C_RED,
+         "不想做千篇一律的问答助手，结合国家网安学院背景，创意融合“校园政策预演 + 钓鱼谣言阻断 + 35km 飞地联动”，打造一眼难忘的互动沙盒。"),
+        ("2. 武大一校五区真实场景校核", C_JADE,
+         "把关老图、老斋舍百步梯、八一路地下通道、东湖南路、小白车线路与网安基地竹简馆/时尚圆堡等真实细节，设计 18 位贴近武大生活的角色。"),
+        ("3. 严苛的三轮产品验收与美学拍板", C_GOLD_B,
+         "连续叫停“地图不真实、界面太像 AI、白底太寡淡、小人乱窜”等问题，拍板确立先装专属 Skill、先画图例再上图和黛青漆金画卷方案。"),
+        ("4. 开源发布与零门槛体验打磨", C_CYAN,
+         "把控 API Key 不入库、静态托管到 GitHub Pages 让评委点开网址就能玩，并协同完成 1080P 配音讲解视频与全套参赛交付。"),
     ]
     for i, (ct, col, desc) in enumerate(contrib):
         cy = 1.78 + i * 1.26
@@ -586,18 +584,18 @@ def build_ppt():
         add_text(s9, 0.86, cy + 0.07, 5.32, 0.28, ct, size=11.8, color=col, bold=True)
         add_text(s9, 0.86, cy + 0.38, 5.32, 0.68, desc, size=10.4, color=C_INK, line_spacing=1.24)
 
-    add_card(s9, 6.78, 1.24, 6.04, 2.74, "当前客观局限与诚实反思", accent=C_OCHRE)
+    add_card(s9, 6.78, 1.24, 6.04, 2.74, "当前的不足与诚实反思", accent=C_OCHRE)
     add_bullets(s9, 6.96, 1.76, 5.70, 2.12, [
-        ("参数校准待实证：", "当前 HK 信任阈值与学部偏好基于校园调研经验设定，尚未接入真实匿名问卷统计标定；"),
-        ("建筑覆盖粒度：", "已涵盖 29 座核心地标与主要干道，更细粒度的各学院楼宇与宿舍单体仍可持续扩充；"),
-        ("在线态 API 限制：", "GitHub Pages 静态预览仅运行 0 Token 本地动力学引擎，完整四路实调需启动本地 Python 代理。"),
+        ("参数还偏经验设定：", "目前各学部初始偏好主要基于校园观察设定，未来可结合匿名问卷数据做真实标定；"),
+        ("楼宇还能更精细：", "已覆盖 29 座核心标志地标与主干道，更多院系楼和宿舍单体还可以继续细化；"),
+        ("纯网页版限制：", "GitHub 在线直连版只能跑 0 Token 本地仿真，若要实调武大平台 4 路 API 需本地启动脚本。"),
     ], size=10.8, space_after=7)
 
-    add_card(s9, 6.78, 4.18, 6.04, 2.82, "未来演进路线图", accent=C_JADE)
+    add_card(s9, 6.78, 4.18, 6.04, 2.82, "未来可以怎么继续长大？", accent=C_JADE)
     add_bullets(s9, 6.96, 4.70, 5.70, 2.18, [
-        ("真实数据同化（Data Assimilation）：", "导入脱敏问卷与校内公开选课/图书馆入馆高峰统计，动态校准 500~2000 人潮汐作息；"),
-        ("多策略自动寻优（Policy Auto-Tune）：", "引入大语言模型强化反思闭环，自动对比多组治理补丁并推荐极化度最低的帕累托最优细则；"),
-        ("网安教学靶场联动：", "结合国家网安学院反诈与舆情安全课程，成为可交互的社工钓鱼传播攻防教学沙盒。"),
+        ("接入真实校园统计：", "导入脱敏问卷、选课与图书馆入馆高峰规律，让 500~2000 人的潮汐行为更贴近现实；"),
+        ("AI 自动帮你找最优政策：", "让大模型自动试跑 10 种修订细则，挑出大家最满意、争议最小的最佳方案；"),
+        ("变成网安反诈实训沙盒：", "配合国家网安学院反诈教育，直观演示一条钓鱼链接如何在校园里扩散以及如何最快阻断。"),
     ], size=10.8, space_after=7)
 
     # =========================================================================
@@ -616,28 +614,27 @@ def build_ppt():
 
     add_rect(s10, 4.6, 3.86, 4.13, 0.025, fill=C_GOLD, line=None)
 
-    # 双体验信息卡（在线访问 + 开源代码仓库）
-    add_card(s10, 1.45, 4.24, 5.00, 1.48, "在线零部署直接体验（0 Token）", accent=C_JADE, fill=C_PANEL)
+    add_card(s10, 1.45, 4.24, 5.00, 1.48, "欢迎点开网址直接试玩（0 费用免安装）", accent=C_JADE, fill=C_PANEL)
     add_text(s10, 1.65, 4.78, 4.64, 0.34, "https://deteluo-coder.github.io/silicon-campus/",
              size=11.5, color=C_GOLD_B, bold=True, font=FONT_MONO)
-    add_text(s10, 1.65, 5.16, 4.64, 0.42, "浏览器打开即玩：五区切换 · 图注全览 · 500 人沿路演化 · 干预拐点",
+    add_text(s10, 1.65, 5.16, 4.64, 0.42, "浏览器打开即玩：五区切换 · 精绘图例 · 500 人沿路演练 · 一键反转",
              size=10.5, color=C_SUB)
 
-    add_card(s10, 6.88, 4.24, 5.00, 1.48, "完整开源仓库与本地多模型启动", accent=C_RED, fill=C_PANEL)
+    add_card(s10, 6.88, 4.24, 5.00, 1.48, "开源代码仓库（欢迎本地体验多模型版）", accent=C_RED, fill=C_PANEL)
     add_text(s10, 7.08, 4.78, 4.64, 0.34, "https://github.com/deteluo-coder/silicon-campus",
              size=11.5, color=C_GOLD_B, bold=True, font=FONT_MONO)
-    add_text(s10, 7.08, 5.16, 4.64, 0.42, "双击 start.bat 一键启动本地代理，支持无缝接入武大大模型平台 API",
+    add_text(s10, 7.08, 5.16, 4.64, 0.42, "下载后双击 start.bat 即可启动本地代理，自由配置武大大模型平台 Key",
              size=10.5, color=C_SUB)
 
     add_text(s10, 1.0, 6.18, 11.33, 0.42,
-             "敬请评审老师审阅随附 1080P 实机演示讲解视频  ·  鸣谢武汉大学数智马拉松与武汉大学大模型服务平台",
+             "敬请评审老师审阅随附 3 分钟实机配音讲解视频  ·  鸣谢武汉大学数智马拉松与武汉大学大模型服务平台",
              size=12.5, color=C_SUB, align=PP_ALIGN.CENTER)
 
     out_pptx = OUT_DIR / "SiliconCampus_珞珈舆图_参赛演示.pptx"
     prs.save(str(out_pptx))
     size_mb = out_pptx.stat().st_size / (1024 * 1024)
     print("=" * 64)
-    print(f"[DONE] 10-page PPT generated: {out_pptx}")
+    print(f"[DONE] 10-page PPT (plain-language opening) generated: {out_pptx}")
     print(f"       Slides: {len(prs.slides)}  |  Size: {size_mb:.2f} MB (limit 50 MiB)")
     print("=" * 64)
 
