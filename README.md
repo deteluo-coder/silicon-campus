@@ -8,6 +8,16 @@
 
 ---
 
+## 实机视觉预览
+
+| 全校五区总览（重彩古绢卷 + 黛青漆金装裱） | 文理学部放大特写（精绘古建 + 四级路网 + 小白车） |
+| :---: | :---: |
+| ![全校总览](./docs/preview/overview_xuan.jpg) | ![文理学部特写](./docs/preview/wenli_closeup.jpg) |
+| **《网安钓鱼谣言》治理干预拐点反转实测** | **东西湖网安基地分幅飞地（竹简馆 + 圆堡土楼）** |
+| ![干预反转](./docs/preview/intervention_reversal.jpg) | ![网安基地](./docs/preview/cyber_base.jpg) |
+
+---
+
 ## 一、作品亮点全景
 
 ### 1. 博物馆级重彩青绿古绢 × 黛青大漆鎏金装裱

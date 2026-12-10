@@ -5,5 +5,7 @@ exports/
 .DS_Store
 Thumbs.db
 submission/*.mp4
+submission/*.pptx
 submission/tmp_*/
+docs/screenshots/
 *.tmp
